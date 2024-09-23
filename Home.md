@@ -1,6 +1,6 @@
 # CQRSharp Wiki Documentation
 
-Welcome to the **CQRSharp** wiki! This documentation is designed to help you understand and effectively use the CQRSharp CQRS framework in your .NET applications.
+Welcome to the **CQRSharp** documentation. This guide provides comprehensive information on using the CQRSharp CQRS framework in .NET applications.
 
 ---
 
@@ -9,37 +9,54 @@ Welcome to the **CQRSharp** wiki! This documentation is designed to help you und
 - [Introduction](#introduction)
 - [Getting Started](#getting-started)
 - [Commands and Command Handlers](#commands-and-command-handlers)
+  - [Commands](#commands)
+  - [Command Handlers](#command-handlers)
 - [Queries and Query Handlers](#queries-and-query-handlers)
+  - [Queries](#queries)
+  - [Query Handlers](#query-handlers)
 - [Dispatcher](#dispatcher)
+  - [Sending Commands](#sending-commands)
+  - [Executing Queries](#executing-queries)
 - [Attributes](#attributes)
+  - [Overview](#overview-of-attributes)
   - [Pre-Command Attributes](#pre-command-attributes)
   - [Post-Command Attributes](#post-command-attributes)
+  - [Using Attributes](#using-attributes)
 - [Pipeline Behaviors](#pipeline-behaviors)
+  - [Overview](#overview-of-pipeline-behaviors)
+  - [Creating a Pipeline Behavior](#creating-a-pipeline-behavior)
+  - [Registering Pipeline Behaviors](#registering-pipeline-behaviors)
 - [Dependency Injection Registration](#dependency-injection-registration)
+  - [Service Registration](#service-registration)
   - [Service Lifetimes and Scopes](#service-lifetimes-and-scopes)
-  - [Important Warnings](#important-warnings)
+    - [Handlers](#handlers)
+    - [Dispatcher](#dispatcher-lifetime)
+    - [Pipeline Behaviors](#pipeline-behaviors-lifetime)
+    - [Attributes](#attributes-lifetime)
+    - [Important Warnings](#important-warnings)
 - [Examples](#examples)
   - [Defining a Command](#defining-a-command)
   - [Implementing a Command Handler](#implementing-a-command-handler)
   - [Defining a Query](#defining-a-query)
   - [Implementing a Query Handler](#implementing-a-query-handler)
-  - [Creating Pipeline Behaviors](#creating-pipeline-behaviors)
-  - [Using Attributes](#using-attributes)
+  - [Creating a Pipeline Behavior](#creating-a-pipeline-behavior-example)
+  - [Using Attributes](#using-attributes-example)
 - [Best Practices](#best-practices)
 - [FAQs](#faqs)
 - [Contributing](#contributing)
+- [License](#license)
 
 ---
 
 ## Introduction
 
-**CQRSharp** is a lightweight, attribute-driven CQRS (Command Query Responsibility Segregation) framework for .NET applications. It simplifies command and query handling by allowing developers to inject cross-cutting concerns through attributes and pipeline behaviors, promoting clean and maintainable code.
+**CQRSharp** is a lightweight, attribute-driven Command Query Responsibility Segregation (CQRS) framework for .NET applications. It simplifies command and query handling by allowing developers to inject cross-cutting concerns using attributes and pipeline behaviors, promoting clean and maintainable code.
 
 ---
 
 ## Getting Started
 
-To start using CQRSharp in your project:
+To begin using CQRSharp in your project:
 
 1. **Install the Package**: Add the CQRSharp NuGet package to your project.
 2. **Configure Services**: Register the dispatcher, handlers, and pipeline behaviors in your dependency injection container.
@@ -53,7 +70,7 @@ To start using CQRSharp in your project:
 
 ### Commands
 
-Commands represent intentions to perform actions that modify the state of the system. They implement the `ICommand` interface.
+Commands represent operations that modify the state of the system. They implement the `ICommand` interface.
 
 ```csharp
 using CQRSharp.Interfaces.Markers;
@@ -154,6 +171,8 @@ UserDto user = await dispatcher.Query(getUserQuery);
 
 ## Attributes
 
+### Overview of Attributes
+
 Attributes allow you to inject cross-cutting concerns into your command and query handling process without modifying the handlers themselves.
 
 ### Pre-Command Attributes
@@ -198,11 +217,26 @@ public class AuditAttribute : Attribute, IPostCommandAttribute
 }
 ```
 
+### Using Attributes
+
+Apply attributes to your command or query classes.
+
+```csharp
+[Validate]
+[Audit]
+public class DeleteUserCommand : ICommand
+{
+    public Guid UserId { get; set; }
+}
+```
+
 ---
 
 ## Pipeline Behaviors
 
-Pipeline behaviors are middleware components that can globally apply cross-cutting concerns to all commands and queries.
+### Overview of Pipeline Behaviors
+
+Pipeline behaviors are middleware components that wrap the execution of commands and queries, allowing you to apply logic globally.
 
 ### Creating a Pipeline Behavior
 
@@ -251,30 +285,74 @@ services.AddDispatcher(Assembly.GetExecutingAssembly());
 
 ### Service Lifetimes and Scopes
 
-It's crucial to understand service lifetimes when registering dependencies to avoid issues like unintended singleton behavior or injecting transient services into singletons.
+Understanding service lifetimes is crucial for the correct functioning of your application.
 
-- **Singleton**: A single instance is created and shared throughout the application's lifetime.
-- **Scoped**: A new instance is created per scope. In web applications, this typically corresponds to a request.
-- **Transient**: A new instance is created each time it is requested.
+#### Handlers
+
+- **ICommandHandler<TCommand>**: Registered as **Transient**.
+- **IQueryHandler<TQuery, TResult>**: Registered as **Transient**.
+
+Handlers are stateless and are created each time they are requested.
+
+#### Dispatcher
+
+- **IDispatcher**: Registered as **Singleton**.
+
+The dispatcher is shared across the application's lifetime.
+
+#### Pipeline Behaviors
+
+- **IPipelineBehavior<TRequest, TResult>**: Registered as **Transient**.
+
+Pipeline behaviors are stateless and are created each time they are requested in the pipeline.
+
+#### Attributes
+
+Attributes are not registered with the dependency injection container because they are instantiated via reflection. However, they receive an `IServiceProvider` parameter in their methods, which can be used to resolve services.
 
 ### Important Warnings
 
-- **Avoid Capturing Scoped Services in Singletons**: Do not inject scoped or transient services into singletons. This can cause unintended behavior and memory leaks.
-- **Do Not Resolve Scoped Services from the Root `IServiceProvider`**: Always create a scope when resolving scoped services to ensure proper disposal.
+- **Avoid Injecting Scoped or Transient Services into Singletons**: Injecting a scoped or transient service into a singleton can lead to capturing a service instance beyond its intended lifetime, causing unintended behavior or memory leaks.
+  
+  **Example of Incorrect Usage**:
 
-**Example Warning**:
+  ```csharp
+  public class SingletonService
+  {
+      private readonly IScopedService _scopedService;
 
-```csharp
-// This is incorrect and can cause issues
-var service = serviceProvider.GetService<IScopedService>();
+      public SingletonService(IScopedService scopedService)
+      {
+          _scopedService = scopedService; // This can cause issues
+      }
+  }
+  ```
 
-// Correct approach
-using (var scope = serviceProvider.CreateScope())
-{
-    var scopedService = scope.ServiceProvider.GetService<IScopedService>();
-    // Use scopedService
-}
-```
+- **Do Not Resolve Scoped Services from the Root IServiceProvider**: Always create a scope when resolving scoped services to ensure proper disposal and lifetime management.
+
+  **Incorrect Usage**:
+
+  ```csharp
+  // Avoid resolving scoped services from the root provider
+  var scopedService = serviceProvider.GetService<IScopedService>();
+  ```
+
+  **Correct Usage**:
+
+  ```csharp
+  using (var scope = serviceProvider.CreateScope())
+  {
+      var scopedService = scope.ServiceProvider.GetService<IScopedService>();
+      // Use scopedService within this scope
+  }
+  ```
+
+- **Manage Lifetimes Appropriately**: Services should depend on other services with the same or shorter lifetime.
+
+  **Example**:
+
+  - A transient service can depend on singleton, scoped, or other transient services.
+  - A singleton service should not depend on scoped or transient services.
 
 ---
 
@@ -340,39 +418,73 @@ public class GetAllUsersQueryHandler : IQueryHandler<GetAllUsersQuery, List<User
 }
 ```
 
-### Creating Pipeline Behaviors
+### Creating a Pipeline Behavior Example
 
-Refer to the [Pipeline Behaviors](#pipeline-behaviors) section for details.
+```csharp
+using CQRSharp.Core.Pipeline;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
-### Using Attributes
+public class ValidationBehavior<TRequest, TResult> : IPipelineBehavior<TRequest, TResult>
+{
+    public async Task<TResult> Handle(
+        TRequest request,
+        CancellationToken cancellationToken,
+        Func<Task<TResult>> next)
+    {
+        // Validation logic before the next delegate
+        // ...
 
-Refer to the [Attributes](#attributes) section for details.
+        var result = await next();
+
+        // Logic after the next delegate
+        // ...
+
+        return result;
+    }
+}
+```
+
+### Using Attributes Example
+
+Apply custom attributes to your commands or queries.
+
+```csharp
+[Validate]
+[Audit]
+public class RegisterUserCommand : ICommand
+{
+    public string Username { get; set; }
+    public string Password { get; set; }
+}
+```
 
 ---
 
 ## Best Practices
 
-- **Separate Commands and Queries**: Follow the CQRS pattern by separating commands (write operations) from queries (read operations).
-- **Keep Handlers Focused**: Handlers should contain minimal logic, delegating to services or repositories as needed.
-- **Use Pipeline Behaviors for Cross-Cutting Concerns**: Implement logging, validation, and exception handling as pipeline behaviors.
-- **Avoid Business Logic in Attributes**: Attributes should be used for simple cross-cutting concerns, not complex business logic.
-- **Manage Service Lifetimes Carefully**: Be mindful of service lifetimes to avoid memory leaks and unintended behavior.
+- **Separate Commands and Queries**: Follow the CQRS pattern by keeping commands (write operations) and queries (read operations) separate.
+- **Keep Handlers Focused**: Handlers should contain minimal logic and delegate to other services or repositories as necessary.
+- **Use Pipeline Behaviors for Cross-Cutting Concerns**: Implement concerns like logging, validation, and exception handling as pipeline behaviors.
+- **Avoid Business Logic in Attributes**: Attributes should be used for simple, reusable cross-cutting concerns, not complex business logic.
+- **Manage Service Lifetimes Carefully**: Be mindful of how services are registered and injected to prevent issues related to service lifetimes.
 
 ---
 
 ## FAQs
 
-### **Q: How do I register multiple assemblies with handlers and behaviors?**
+### How do I register multiple assemblies with handlers and behaviors?
 
-**A:** Pass all relevant assemblies to the `AddDispatcher` method.
+Pass all relevant assemblies to the `AddDispatcher` method.
 
 ```csharp
 services.AddDispatcher(Assembly.GetExecutingAssembly(), typeof(SomeOtherType).Assembly);
 ```
 
-### **Q: Can I use dependency injection in my attributes?**
+### Can I use dependency injection in my attributes?
 
-**A:** Attributes in .NET are instantiated via reflection and do not support constructor injection. However, you can use the `IServiceProvider` parameter in the `OnBeforeHandle` and `OnAfterHandle` methods to resolve services.
+Attributes in .NET are instantiated via reflection and do not support constructor injection. However, you can use the `IServiceProvider` parameter in the `OnBeforeHandle` and `OnAfterHandle` methods to resolve services.
 
 ```csharp
 public Task OnBeforeHandle(object command, IServiceProvider serviceProvider, CancellationToken cancellationToken)
@@ -383,152 +495,18 @@ public Task OnBeforeHandle(object command, IServiceProvider serviceProvider, Can
 }
 ```
 
-### **Q: How do I control the order of pipeline behaviors?**
+### How do I control the order of pipeline behaviors?
 
-**A:** Pipeline behaviors are executed in the order they are registered in the dependency injection container. Register them in the desired order of execution.
-
----
-
-## Contributing
-
-Contributions are welcome! Please refer to the [Contributing Guidelines](#) for more information.
-
----
-
-**Thank you for using CQRSharp!** If you have any questions or need further assistance, feel free to open an issue or reach out to the maintainers.
-
-# License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-# Additional Pages
-
-## Attributes
-
-### Overview
-
-Attributes in CQRSharp allow you to inject cross-cutting concerns directly into your commands and queries without modifying the handlers.
-
-### Implementing Attributes
-
-- **Pre-Command Attributes**: Implement `IPreCommandAttribute`.
-- **Post-Command Attributes**: Implement `IPostCommandAttribute`.
-
-### Using Attributes
-
-Apply attributes to your command or query classes.
+Pipeline behaviors are executed in the order they are registered in the dependency injection container. Register them in the desired order of execution.
 
 ```csharp
-[Validate]
-[Audit]
-public class DeleteUserCommand : ICommand
-{
-    public Guid UserId { get; set; }
-}
+services.AddTransient(typeof(IPipelineBehavior<,>), typeof(FirstBehavior<,>));
+services.AddTransient(typeof(IPipelineBehavior<,>), typeof(SecondBehavior<,>));
+// FirstBehavior will be executed before SecondBehavior
 ```
 
-### Resolving Services in Attributes
+### Are attributes and pipeline behaviors mutually exclusive?
 
-Use the `IServiceProvider` parameter to resolve dependencies.
+No, attributes and pipeline behaviors serve different purposes and can be used together. Attributes are applied to specific commands or queries, while pipeline behaviors are applied globally to all commands and queries.
 
 ---
-
-## Pipeline Behaviors
-
-### Overview
-
-Pipeline behaviors are middleware components that wrap the execution of commands and queries, allowing you to apply logic globally.
-
-### Creating a Pipeline Behavior
-
-Implement the `IPipelineBehavior<TRequest, TResult>` interface.
-
-```csharp
-public interface IPipelineBehavior<TRequest, TResult>
-{
-    Task<TResult> Handle(
-        TRequest request,
-        CancellationToken cancellationToken,
-        Func<Task<TResult>> next);
-}
-```
-
-### Common Pipeline Behaviors
-
-- **LoggingBehavior**: Logs the handling of commands and queries.
-- **ValidationBehavior**: Validates commands and queries before they reach the handler.
-- **ExceptionHandlingBehavior**: Catches and handles exceptions thrown during execution.
-
-### Registering Pipeline Behaviors
-
-Register pipeline behaviors as open generic types.
-
-```csharp
-services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
-```
-
-**Order Matters**: Behaviors are executed in the order they are registered.
-
----
-
-## Dependency Injection Registration
-
-### Service Lifetimes and Scopes
-
-Understanding service lifetimes is crucial for the correct functioning of your application.
-
-- **Singleton**: Shared across the application lifetime.
-- **Scoped**: Shared within a scope (e.g., a web request).
-- **Transient**: A new instance is created each time.
-
-### Registering Services
-
-- **Handlers**: Typically registered as transient.
-- **Pipeline Behaviors**: Can be transient or singleton, depending on their dependencies.
-
-### Important Warnings
-
-- **Do Not Inject Transient Services into Singletons**: This can lead to capturing stale or unintended instances.
-- **Avoid Using the Root `IServiceProvider` to Resolve Scoped Services**: Always create a scope when resolving scoped services to ensure proper disposal and lifetime management.
-
-### Example of Incorrect Usage
-
-```csharp
-public class SingletonService
-{
-    private readonly IScopedService _scopedService;
-
-    public SingletonService(IScopedService scopedService)
-    {
-        _scopedService = scopedService; // This is incorrect
-    }
-}
-```
-
-### Correct Usage
-
-```csharp
-public class ScopedServiceConsumer
-{
-    private readonly IScopedService _scopedService;
-
-    public ScopedServiceConsumer(IScopedService scopedService)
-    {
-        _scopedService = scopedService;
-    }
-}
-```
-
----
-
-## Best Practices for Service Lifetimes
-
-- **Match Lifetimes Appropriately**: Services should depend on other services of the same or shorter lifetime.
-- **Use Scoped Services for Database Contexts**: Ensures a single context per request.
-- **Be Cautious with Singletons**: They live for the application's lifetime and can hold onto resources longer than intended.
-
----
-
-**Note**: Always review the lifetimes of your services and their dependencies to prevent issues like memory leaks or unintended behavior.
