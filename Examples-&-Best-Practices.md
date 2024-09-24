@@ -142,8 +142,7 @@ public Task OnBeforeHandle(object command, IServiceProvider serviceProvider, Can
 Pipeline behaviors are executed in the order they are registered in the dependency injection container. Register them in the desired order of execution.
 
 ```csharp
-services.AddTransient(typeof(IPipelineBehavior<,>), typeof(FirstBehavior<,>));
-services.AddTransient(typeof(IPipelineBehavior<,>), typeof(SecondBehavior<,>));
+services.AddPipelines(typeof(FirstBehavior<,>), typeof(SecondBehavior<,>));
 // FirstBehavior will be executed before SecondBehavior
 ```
 
