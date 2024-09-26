@@ -15,6 +15,16 @@ Welcome to the **CQRSharp** documentation. This guide provides comprehensive inf
 To begin using CQRSharp in your project:
 
 1. **Install the Package**: Add the CQRSharp NuGet package to your project.
+```
+dotnet add package CQRSharp --version 1.1.1
+```
+
+or, via PM:
+
+```
+NuGet\Install-Package CQRSharp -Version 1.1.1
+```
+
 2. **Configure Services**: Register the dispatcher, handlers, and pipeline behaviors in your dependency injection container.
 3. **Define Commands and Queries**: Create your commands and queries by implementing the provided interfaces.
 4. **Implement Handlers**: Write handlers that contain the logic for your commands and queries.
