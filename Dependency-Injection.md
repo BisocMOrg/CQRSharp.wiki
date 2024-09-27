@@ -9,6 +9,8 @@ services.AddDispatcher(Assembly.GetExecutingAssembly());
 ```
 ---
 
+###Major Service Lifetimes
+
 | **Service Type**                         | **Interface**                                  | **Lifetime**  | **Description**                                                                                                                                          |
 |------------------------------------------|------------------------------------------------|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Handlers**                             | `ICommandHandler<TCommand>`                    | Transient     | Handlers are stateless and are created each time they are requested.                                                                                      |
