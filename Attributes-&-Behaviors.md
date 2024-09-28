@@ -116,8 +116,8 @@ Currently planned behaviors are:
 
 Utilize the DI container extension to register:
 
-```
-            services.AddPipelines(typeof(ExecutionLoggingBehavior<,>));
+```csharp
+services.AddPipelines(typeof(ExecutionLoggingBehavior<,>));
 ```
 
 Performs entry & exit logging, as well as command/query context logging, if applicable.
