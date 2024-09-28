@@ -9,6 +9,7 @@ services.AddCQRS(options => {/*Option config here*/}, Assembly.GetExecutingAssem
 ```
 
 All available options have extensive XML summaries written for them. Please advise the IntelliSense hover-over feature for the purpose of their functionality.
+
 ---
 
 ### Major Service Lifetimes
