@@ -155,7 +155,7 @@ Currently planned behaviors are:
 
 | **Behavior**               | **Description**                                                                                                                                                                                                                   |
 |----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **ExecutionLoggingBehavior** | Performs entry & exit logging. Logs command/query context, if applicable. Useful for debugging and monitoring.                                                                                                                  |
+| **ExecutionLoggingBehavior** | Performs entry & exit logging. Logs command/query context, if applicable. Useful for debugging and monitoring. Use `SensitiveData` marker attribute on your properties that you would like censored.                                                                                                                  |
 | **TimeoutBehavior**         | Enforces a timeout for commands/queries. If execution exceeds the specified timeout duration, the command/query is canceled, and a `TimeoutException` is thrown.                                                                 |
 | **ResilienceBehavior**           | Automatically retries a command/query if an exception occurs. Useful for handling transient errors, such as network failures or database timeouts. |
 
