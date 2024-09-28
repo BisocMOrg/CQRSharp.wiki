@@ -107,17 +107,11 @@ The library features built-in pipeline behaviors that may assist better in the f
 Currently planned behaviors are:
 - Validation
 - Resilience/Retry
-- Timeout - to ensure that a certain command/query does not exceed a certain time limit.
 - Authorization
 - Transaction - allows for command execution to be within a database transaction.
 - Performance Monitoring - integration with Sentry and other monitoring frameworks.
 
-#### ExecutionLoggingBehavior
-
-Utilize the DI container extension to register:
-
-```csharp
-services.AddPipelines(typeof(ExecutionLoggingBehavior<,>));
-```
-
-Performs entry & exit logging, as well as command/query context logging, if applicable.
+| **Behavior**               | **Description**                                                                                                                                                                                                                   | **Registration**                                                                                                                                  |
+|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| **ExecutionLoggingBehavior** | Performs entry & exit logging. Logs command/query context, if applicable. Useful for debugging and monitoring.                                                                                                                  | `services.AddPipelines(typeof(ExecutionLoggingBehavior<,>));`                                                                                    |
+| **TimeoutBehavior**         | Enforces a timeout for commands/queries. If execution exceeds the specified timeout duration, the command/query is canceled, and a `TimeoutException` is thrown.                                                                 | `services.AddPipelines(typeof(TimeoutBehavior<,>));`                                                                                            |
