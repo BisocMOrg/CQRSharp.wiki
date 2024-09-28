@@ -5,8 +5,10 @@
 Use the provided extension method to register the dispatcher, handlers, and pipeline behaviors.
 
 ```csharp
-services.AddDispatcher(Assembly.GetExecutingAssembly());
+services.AddDispatcher(options => {/*Option config here*/}, Assembly.GetExecutingAssembly(), /*Any other assemblies here*/);
 ```
+
+All available options have extensive XML summaries written for them. Please advise the IntelliSense hover-over feature for the purpose of their functionality.
 ---
 
 ### Major Service Lifetimes
