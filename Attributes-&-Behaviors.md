@@ -99,3 +99,25 @@ Register pipeline behaviors in your dependency injection container with the exte
 ```csharp
 services.AddPipelines(typeof(LoggingBehavior<,>));
 ```
+
+### Built-In Pipeline Behaviors
+
+The library features built-in pipeline behaviors that may assist better in the future. Currently, they are quite scarce, but there are plans for more in the future.
+
+Currently planned behaviors are:
+- Validation
+- Resilience/Retry
+- Timeout - to ensure that a certain command/query does not exceed a certain time limit.
+- Authorization
+- Transaction - allows for command execution to be within a database transaction.
+- Performance Monitoring - integration with Sentry and other monitoring frameworks.
+
+## ExecutionLoggingBehavior
+
+Utilize the DI container extension to register:
+
+```
+            services.AddPipelines(typeof(ExecutionLoggingBehavior<,>));
+```
+
+Performs entry & exit logging, as well as command/query context logging, if applicable.
