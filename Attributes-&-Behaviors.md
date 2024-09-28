@@ -126,6 +126,23 @@ Register pipeline behaviors in your dependency injection container with the exte
 services.AddPipelines(typeof(LoggingBehavior<,>));
 ```
 
+### Exempting Commands from Behaviors
+
+The library features a marker attribute - `PipelineExemptionAttribute` - which allows certain commands to be exempt from the effects of global pipeline behaviors, if needed. 
+
+```csharp
+    [PipelineExemption(typeof(TimeoutBehavior<,>))]
+    public class CreateUserCommand : ICommand
+    {
+        public required string Username { get; set; }
+
+        [SensitiveData]
+        public required string Email { get; set; }
+    }
+```
+
+The snippet above demonstrates how to implement the exemptions.
+
 ### Built-In Pipeline Behaviors
 
 The library features built-in pipeline behaviors that may assist better in the future. Currently, they are quite scarce, but there are plans for more in the future.
@@ -142,6 +159,6 @@ Currently planned behaviors are:
 | **TimeoutBehavior**         | Enforces a timeout for commands/queries. If execution exceeds the specified timeout duration, the command/query is canceled, and a `TimeoutException` is thrown.                                                                 |
 | **ResilienceBehavior**           | Automatically retries a command/query if an exception occurs. Useful for handling transient errors, such as network failures or database timeouts. |
 
-### **Important Note:**
+### **Important Note**
 When configuring the order of pipeline behaviors, be mindful of how behaviors interact with one another:
 - **RetryBehavior** should wrap behaviors like `TimeoutBehavior` to ensure that any timeout or transient errors are caught and retried appropriately.
