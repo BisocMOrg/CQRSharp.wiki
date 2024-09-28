@@ -106,12 +106,16 @@ The library features built-in pipeline behaviors that may assist better in the f
 
 Currently planned behaviors are:
 - Validation
-- Resilience/Retry
 - Authorization
 - Transaction - allows for command execution to be within a database transaction.
 - Performance Monitoring - integration with Sentry and other monitoring frameworks.
 
-| **Behavior**               | **Description**                                                                                                                                                                                                                   | **Registration**                                                                                                                                  |
-|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| **ExecutionLoggingBehavior** | Performs entry & exit logging. Logs command/query context, if applicable. Useful for debugging and monitoring.                                                                                                                  | `services.AddPipelines(typeof(ExecutionLoggingBehavior<,>));`                                                                                    |
-| **TimeoutBehavior**         | Enforces a timeout for commands/queries. If execution exceeds the specified timeout duration, the command/query is canceled, and a `TimeoutException` is thrown.                                                                 | `services.AddPipelines(typeof(TimeoutBehavior<,>));`                                                                                            |
+| **Behavior**               | **Description**                                                                                                                                                                                                                   |
+|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **ExecutionLoggingBehavior** | Performs entry & exit logging. Logs command/query context, if applicable. Useful for debugging and monitoring.                                                                                                                  |
+| **TimeoutBehavior**         | Enforces a timeout for commands/queries. If execution exceeds the specified timeout duration, the command/query is canceled, and a `TimeoutException` is thrown.                                                                 |
+| **RetryBehavior**           | Automatically retries a command/query if an exception occurs. Useful for handling transient errors, such as network failures or database timeouts. |
+
+### **Important Note:**
+When configuring the order of pipeline behaviors, be mindful of how behaviors interact with one another:
+- **RetryBehavior** should wrap behaviors like `TimeoutBehavior` to ensure that any timeout or transient errors are caught and retried appropriately.
