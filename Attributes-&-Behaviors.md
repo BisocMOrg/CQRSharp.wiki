@@ -112,7 +112,7 @@ Currently planned behaviors are:
 - Transaction - allows for command execution to be within a database transaction.
 - Performance Monitoring - integration with Sentry and other monitoring frameworks.
 
-## ExecutionLoggingBehavior
+#### ExecutionLoggingBehavior
 
 Utilize the DI container extension to register:
 
