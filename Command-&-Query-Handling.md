@@ -85,7 +85,7 @@ var createUserCommand = new CreateUserCommand
     Email = "john@example.com"
 };
 
-await dispatcher.Send(createUserCommand);
+await dispatcher.ExecuteCommand(createUserCommand);
 ```
 
 ## Executing Queries
@@ -96,7 +96,7 @@ var getUserQuery = new GetUserByIdQuery
     UserId = Guid.NewGuid()
 };
 
-UserDto user = await dispatcher.Query(getUserQuery);
+UserDto user = await dispatcher.ExecuteQuery(getUserQuery);
 ```
 
 ---
