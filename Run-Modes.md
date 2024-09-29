@@ -38,7 +38,7 @@ private void HandleQueryCompletion(object sender, QueryCompletedEventArgs e)
 
 ## Synchronous Run Mode
 
-Synchronous run mode is quite intuitive - it functions as a command queue - and awaits until the next command is complete, before executing another one.
+Synchronous run mode is quite intuitive - it functions as a command queue - and awaits until the current command is complete, before executing another one.
 
 It goes without saying that you can pretty much make a custom logic wrapper for your synchronous run mode application by doing something similar to
 
