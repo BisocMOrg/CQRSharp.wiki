@@ -20,6 +20,7 @@ All available options have extensive XML summaries written for them. Please advi
 |                                          | `IQueryHandler<TQuery, TResult>`               | Transient     | Handlers are stateless and are created each time they are requested.                                                                                      |
 | **Dispatcher**                           | `IDispatcher`                                  | Singleton     | The dispatcher is shared across the application's lifetime, ensuring a single instance exists throughout the application.                                  |
 | **Pipeline Behaviors**                   | `IPipelineBehavior<TRequest, TResult>`         | Transient     | Pipeline behaviors are stateless and created on each request in the pipeline.                                                                             |
+| **EventManager**                         | `EventManager`                                 | Singleton     | The EventManager is shared across the application, responsible for managing events like query completion.                                                 |
 | **Attributes**                           | Attributes are not registered with the DI container | N/A         | Attributes are instantiated via reflection but receive an `IServiceProvider` parameter, allowing them to resolve services within their methods.           |
 
 ### Important Warnings
