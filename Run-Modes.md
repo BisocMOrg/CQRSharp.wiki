@@ -14,15 +14,12 @@ This run mode indicates that the commands are not awaited, and are fire-and-forg
             if (options.RunMode == RunMode.Async)
             {
                 //Asynchronous execution - fire and forget.
-                _ = pipelineTask();
-                return default;
-                //Since this is fire and forget, return default, as the result will not be awaited.
+                var task = pipelineTask();
+                return;
             }
             else
-            {
                 //Synchronous execution - await the pipeline.
-                return await pipelineTask();
-            }
+                await pipelineTask();
 ```
 
 Asynchronous run modes always return a default type in the Dispatcher handling method - for obvious reasons. In order to retrieve the result of queries running in asynchronous mode, you must subscribe to the QueryCompleted event. All major events in the library are managed via the EventManager `singleton`:
