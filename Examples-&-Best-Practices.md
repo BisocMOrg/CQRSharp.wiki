@@ -118,10 +118,10 @@ public class RegisterUserCommand : ICommand
 
 ### How do I register multiple assemblies with handlers and behaviors?
 
-Pass all relevant assemblies to the `AddDispatcher` method.
+Pass all relevant assemblies to the `AddCQRS` method.
 
 ```csharp
-services.AddDispatcher(Assembly.GetExecutingAssembly(), typeof(SomeOtherType).Assembly);
+services.AddCQRS(Assembly.GetExecutingAssembly(), typeof(SomeOtherType).Assembly);
 ```
 
 ### Can I use dependency injection in my attributes?
