@@ -120,11 +120,7 @@ public class LoggingBehavior<TRequest, TResult> : IPipelineBehavior<TRequest, TR
 
 ### Registering Pipeline Behaviors
 
-Register pipeline behaviors in your dependency injection container with the extension method provided by the library - `AddPipelines`.
-
-```csharp
-services.AddPipelines(typeof(LoggingBehavior<,>));
-```
+Pipeline behaviors are now automatically registered. All pipeline behaviors are registered as `Transient`. Ensure that the desired pipeline behaviors are in the assemblies that you are passing to the `.AddCqrs` DI extension.
 
 ### Exempting Commands from Behaviors
 
