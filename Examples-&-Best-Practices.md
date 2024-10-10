@@ -6,7 +6,7 @@
 using CQRSharp.Interfaces.Markers;
 
 [Validate]
-public class UpdateUserCommand : ICommand
+public class UpdateUserCommand : CommandBase
 {
     public Guid UserId { get; set; }
     public string Email { get; set; }
@@ -36,7 +36,7 @@ public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand>
 ```csharp
 using CQRSharp.Interfaces.Markers;
 
-public class GetAllUsersQuery : IQuery<List<UserDto>>
+public class GetAllUsersQuery : QueryBase<List<UserDto>>
 {
     // Any query parameters
 }
@@ -95,7 +95,7 @@ Apply custom attributes to your commands or queries.
 ```csharp
 [Validate]
 [Audit]
-public class RegisterUserCommand : ICommand
+public class RegisterUserCommand : CommandBase
 {
     public string Username { get; set; }
     public string Password { get; set; }
