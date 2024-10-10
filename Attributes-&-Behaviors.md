@@ -79,7 +79,7 @@ Apply attributes to your command or query classes.
 ```csharp
 [Validate(1)]
 [Audit(1)]
-public class DeleteUserCommand : ICommand
+public class DeleteUserCommand : CommandBase
 {
     public Guid UserId { get; set; }
 }
@@ -128,7 +128,7 @@ The library features a marker attribute - `PipelineExemptionAttribute` - which a
 
 ```csharp
     [PipelineExemption(typeof(TimeoutBehavior<,>))]
-    public class CreateUserCommand : ICommand
+    public class CreateUserCommand : CommandBase
     {
         public required string Username { get; set; }
 
