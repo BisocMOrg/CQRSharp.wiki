@@ -40,12 +40,12 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand>
 
 ## Queries
 
-Queries retrieve data without modifying the system's state. They implement the `IQuery<TResult>` interface.
+Queries retrieve data without modifying the system's state. They implement the `QueryBase<TResult>` interface.
 
 ```csharp
 using CQRSharp.Interfaces.Markers;
 
-public class GetUserByIdQuery : IQuery<UserDto>
+public class GetUserByIdQuery : QueryCommand<UserDto>
 {
     public Guid UserId { get; set; }
 }
