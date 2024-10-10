@@ -1,13 +1,32 @@
 # Commands and Command Handlers
 
-## Commands
+## Basis
 
-Commands represent operations that modify the state of the system. They implement the `ICommand` interface.
+All commands and queries must inherit the `CommandBase` or `QueryBase` abstract classes, respectively. In turn, those inherit from the `RequestBase` class:
 
 ```csharp
-using CQRSharp.Interfaces.Markers;
+    /// <summary>
+    /// Base class for all requests.
+    /// </summary>
+    public abstract class RequestBase : IRequest
+    {
+        /// <summary>
+        /// Unique identifier for the request.
+        /// </summary>
+        public Guid Id { get; } = Guid.NewGuid();
+    }
+```
 
-public class CreateUserCommand : ICommand
+This might be modified further in the future.
+
+## Commands
+
+Commands represent operations that modify the state of the system. They implement the `CommandBase` abstract class.
+
+```csharp
+using CQRSharp.Interfaces.Markers.Command;
+
+public class CreateUserCommand : CommandBase
 {
     public string Username { get; set; }
     public string Email { get; set; }
@@ -43,9 +62,9 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand>
 Queries retrieve data without modifying the system's state. They implement the `QueryBase<TResult>` interface.
 
 ```csharp
-using CQRSharp.Interfaces.Markers;
+using CQRSharp.Interfaces.Markers.Query;
 
-public class GetUserByIdQuery : QueryCommand<UserDto>
+public class GetUserByIdQuery : QueryBase<UserDto>
 {
     public Guid UserId { get; set; }
 }
