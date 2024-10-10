@@ -150,4 +150,8 @@ services.AddPipelines(typeof(FirstBehavior<,>), typeof(SecondBehavior<,>));
 
 No, attributes and pipeline behaviors serve different purposes and can be used together. Attributes are applied to specific commands or queries, while pipeline behaviors are applied globally to all commands and queries.
 
+### My query/command/notification/handler classes do not get registered by the DI container.
+
+Please make sure that all your classes that you want to be auto-registered by the extension method are exposed to the assembly - you must use the `public` keyword, otherwise it could slip out and not be seen.
+
 ---
