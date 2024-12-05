@@ -20,6 +20,20 @@ NuGet\Install-Package CQRSharp
 
 ---
 
+## Initialization
+
+Below is an example initialization of the CQRS system. For more options, advise the IntelliSense suggestions.
+
+```csharp
+                    services.AddCqrs(options =>
+                    {
+                        options.EnableExecutionContextLogging = true;
+
+                        options.RunMode = RunMode.Async;
+
+                    }, Assembly.GetExecutingAssembly());
+```
+
 ## Attributes
 
 ### Overview of Attributes
