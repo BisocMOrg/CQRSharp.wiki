@@ -1,12 +1,16 @@
-- **Introduction**
-  - [Getting Started](#getting-started)
-  - [Best Practices & FAQ](#best-practices--faq)
+# Wiki Sidebar
 
-- **Core Concepts**
-  - [Command and Query Execution](#command-and-query-execution)
-  - [Attributes](#attributes)
-  - [Pipeline Behaviors](#pipeline-behaviors)
+- **[Home](https://github.com/BisocM/CQRSharp/wiki)**
 
-- **Implementation**
-  - [Requests & Dispatching](#requests--dispatching)
-  - [DI Integration](#di-integration)
+## Getting Started
+- [Getting Started](https://github.com/BisocM/CQRSharp/wiki/Getting-Started)
+- [Best Practices & FAQ](https://github.com/BisocM/CQRSharp/wiki/Best-Practices-&-FAQ)
+
+## Core Concepts
+- [Attributes](https://github.com/BisocM/CQRSharp/wiki/Attributes)
+- [Pipeline Behaviors](https://github.com/BisocM/CQRSharp/wiki/Pipeline-Behaviors)
+- [Command and Query Execution](https://github.com/BisocM/CQRSharp/wiki/Command-and-Query-Execution)
+
+## Implementation
+- [Requests & Dispatching](https://github.com/BisocM/CQRSharp/wiki/Requests-&-Dispatching)
+- [DI Integration](https://github.com/BisocM/CQRSharp/wiki/DI-Integration)
