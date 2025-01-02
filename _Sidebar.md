@@ -9,7 +9,7 @@
 ## Core Concepts
 - [Attributes](https://github.com/BisocM/CQRSharp/wiki/Attributes)
 - [Pipeline Behaviors](https://github.com/BisocM/CQRSharp/wiki/Pipeline-Behaviors)
-- [Requests, Contexts and Command/Query Execution](https://github.com/BisocM/CQRSharp/wiki/Command-and-Query-Execution)
+- [Requests, Dispatching, and Command Query Execution](https://github.com/BisocM/CQRSharp/wiki/Requests,-Dispatching,-and-Command-Query-Execution)
 - [Contexts](https://github.com/BisocM/CQRSharp/wiki/Contexts)
 
 ## Implementation
