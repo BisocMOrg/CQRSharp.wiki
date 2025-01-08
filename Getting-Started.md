@@ -25,11 +25,32 @@ NuGet\Install-Package CQRSharp
 Below is an example initialization of the CQRS system. For more options, advise the IntelliSense suggestions, as the library features rich XML documentation.
 
 ```csharp
-services.AddCqrs(options =>
-{
-    options.EnableExecutionContextLogging = true;
-    options.RunMode = RunMode.Async;
-}, Assembly.GetExecutingAssembly());
+                //Add CQRSharp to the services, scanning the current assembly for handlers and attributes
+                services.AddCqrs(options =>
+                {
+                    // Enable execution context logging
+                    options.EnableExecutionContextLogging = true;
+
+                    // Disable sensitive data logging to show the redaction
+                    options.EnableSensitiveDataLogging = false;
+
+                    // Synchronous run mode so we can observe results directly
+                    options.RunMode = RunMode.Sync;
+
+                    options.Timeout = TimeSpan.FromSeconds(10);
+                    options.MaxRetries = 3;
+
+                }, Assembly.GetExecutingAssembly())
+                .AddRateLimiting(options =>
+                {
+                    //RateLimiting is a required implementation, and MUST be configured.
+                    options.MaxTokens = 5;
+                    options.ReplenishRatePerSecond = 1;
+                    options.Scope = RateLimitScope.Global;
+                });
+                
+                //Register custom context factory. Make sure this happens AFTER AddCqrs, so we override the default context factory.
+                services.AddTransient<IRequestContextFactory, CustomRequestContextFactory>();
 ```
 
 ---
