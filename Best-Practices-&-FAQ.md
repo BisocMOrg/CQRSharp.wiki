@@ -31,15 +31,6 @@ public Task OnBeforeHandle(object command, IServiceProvider serviceProvider, Can
 }
 ```
 
-### How do I control the order of pipeline behaviors?
-
-Pipeline behaviors are executed in the order they are registered in the dependency injection container. Register them in the desired order of execution.
-
-```csharp
-services.AddPipelines(typeof(FirstBehavior<,>), typeof(SecondBehavior<,>));
-// FirstBehavior will be executed before SecondBehavior
-```
-
 ### Are attributes and pipeline behaviors mutually exclusive?
 
 No, attributes and pipeline behaviors serve different purposes and can be used together. Attributes are applied to specific commands or queries, while pipeline behaviors are applied globally to all commands and queries.
