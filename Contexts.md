@@ -76,7 +76,7 @@ services
         // Configure your dispatcher here if needed
         options.RunMode = CQRSharp.Core.Options.Enums.RunMode.Sync;
     }, typeof(Startup).Assembly)
-    .AddRequestContextFactory<MyCustomContextFactory>(); // This is the key line
+    .AddTransient<IRequestContextFactory, CustomRequestContextFactory>();; // This is the key line. Ensure that this is present AFTER AddCqrs, to override default context factory.
 ```
 
 Once registered, **all** requests that do **not** already have a context will be assigned a `MyCustomContext` at runtime.
