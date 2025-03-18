@@ -4,7 +4,6 @@
 
 ## Getting Started
 - [Getting Started](https://github.com/BisocM/CQRSharp/wiki/Getting-Started)
-- [Best Practices & FAQ](https://github.com/BisocM/CQRSharp/wiki/Best-Practices-&-FAQ)
 
 ## Core Concepts
 - [Attributes](https://github.com/BisocM/CQRSharp/wiki/Attributes)
