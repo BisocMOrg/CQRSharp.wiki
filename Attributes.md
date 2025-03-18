@@ -1,8 +1,8 @@
 ## Overview of Attributes
 
-Attributes in **CQRSharp** let you inject cross-cutting concerns into your command and query handling process without modifying the handlers themselves. You can attach multiple attributes to the same command or query class, each addressing a different aspect of the pipeline (e.g. validation, logging, auditing, etc.).  
+Attributes in **CQRSharp** let you inject cross-cutting concerns into your command and query handling process without modifying the handlers themselves. You can attach multiple attributes to the same command or query class, each addressing a different aspect of the pipeline (e.g. validation, logging, auditing, etc.).
 
-Each attribute has a `Priority` (or analogous property) that indicates in what order it should be executed. A lower numeric value means higher priority and therefore earlier execution in that particular phase (pre-handle or post-handle).
+Each attribute has a `Priority` property (uniquely named) that indicates in what order it should be executed. A lower numeric value means higher priority and therefore earlier execution in that particular phase (pre-handle or post-handle).
 
 In addition to **Pre-Command** and **Post-Command** attribute categories, CQRSharp also provides **Command Interceptors**, which unify both phases. Finally, CQRSharp provides specialized attributes for deeper customization, such as skipping pipeline behaviors or marking properties as sensitive.
 
