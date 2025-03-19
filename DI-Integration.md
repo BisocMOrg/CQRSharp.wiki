@@ -6,7 +6,7 @@ Use the provided extension method to register the dispatcher, handlers, and pipe
 services.AddCQRS(options =>
 {
     options.RunMode = RunMode.Async;
-}, Assembly.GetExecutingAssembly());
+});
 ```
 
 ### Major Service Lifetimes
