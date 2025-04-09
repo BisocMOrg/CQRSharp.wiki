@@ -42,7 +42,11 @@ public class ExampleClass(IDispatcher dispatcher)
 The Dispatcher supports two primary run modes:
 
 ### 1. Synchronous Mode
-In synchronous mode, the Dispatcher completely blocks the current thread until command execution is finished. Execution is awaited inline, ensuring the Dispatcher resumes only after the command handling concludes.
+In synchronous mode, the Dispatcher completely blocks the current thread until command execution is finished. Execution is awaited inline, ensuring the Dispatcher resumes only after the command handling concludes:
+
+```cs
+CommandResult commandResult = await dispatcher.ExecuteCommand(myCommand);
+```
 
 ### 2. Asynchronous Mode
 In asynchronous mode, requests are handed off to a background execution queue (`BackgroundTaskQueue`). This enables non-blocking operation, improving scalability and responsiveness.
@@ -51,14 +55,14 @@ In asynchronous mode, requests are handed off to a background execution queue (`
 
 When using asynchronous mode, two primary mechanisms exist to retrieve command results:
 
-### TaskCompletionSource (TCS)
+##### TaskCompletionSource (TCS)
 The `ExecuteCommand` method internally creates a `TaskCompletionSource<CommandResult>` as a placeholder for the result of the asynchronous execution. The caller receives a task that completes once the command execution concludes, allowing for standard asynchronous handling:
 
 ```csharp
 CommandResult commandResult = await dispatcher.ExecuteCommand(myCommand);
 ```
 
-### NotificationDispatcher
+##### NotificationDispatcher
 Every dispatched command or query emits notifications upon initiation and completion. Commands specifically emit four notifications:
 
 - `QueryInitiatedNotification<TResult>`
