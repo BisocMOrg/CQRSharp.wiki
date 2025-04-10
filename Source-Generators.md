@@ -152,4 +152,19 @@ And, in the generated code, after generating the `ConcurrentDictionary` with all
     }
 ```
 
+After populating the `Registrar` with the correct method, we simply call it in the extensions for dependency injection:
+{
+
+```cs
+    /// <summary>
+    ///     Registers the pipeline registry using generated pipeline builders.
+    ///     Looks for a generated type in the known namespace and uses it if available.
+    /// </summary>
+    /// <param name="services">The service collection to which the handler registries will be registered.</param>
+    private static void AddGeneratedPipelineRegistry(this IServiceCollection services)
+    {
+        Registrar.PipelineRegistryRegistrar?.RegisterData(services);
+    }
+```
+
 Now, when required, we can simply inject the `IPipelineRegistry` interface into any class we require, and utilize the functionality as needed.
