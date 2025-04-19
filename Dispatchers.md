@@ -66,8 +66,6 @@ CommandResult commandResult = await dispatcher.ExecuteCommand(myCommand);
 
 > **Note:** The Background Task Queue powers **asynchronous** run‑mode under the hood. You do not need to interact with it directly—simply configure your Dispatcher via `AddCqrs`, and the queue will be used automatically when `RunMode.Async` is selected.
 
----
-
 ##### Configuration via `DispatcherOptions`
 
 When you call:
@@ -89,56 +87,50 @@ services.Configure<BackgroundTaskQueueOptions>(opts =>
     // Control how many work items each consumer processes per batch.
     opts.DequeueBatchSize = 50;
 
-    // Register callbacks for observability (optional).
-    opts.OnTaskEnqueued = args =>
-        Console.WriteLine($"[Queue] Enqueued work item #{args.SequenceNumber}");
-    opts.OnTaskRejected = args =>
-        Console.WriteLine($"[Queue] Rejected #{args.SequenceNumber} via {args.Policy}");
+    // How many notifications to buffer before applying back‑pressure.
+    opts.CallbackChannelCapacity = 128;
 });
 ```
 
-| Option                  | Description                                                                                                         | Default                    |
-|-------------------------|---------------------------------------------------------------------------------------------------------------------|----------------------------|
-| **Capacity**            | Maximum number of pending tasks. `≤ 0` ⇒ **unbounded**.                                                             | `0`                        |
-| **FullMode**            | Policy when capacity is reached:  
-&nbsp;&nbsp;• `Wait` ⇒ block until space is available  
-&nbsp;&nbsp;• `DropOldest` ⇒ remove the oldest item  
-&nbsp;&nbsp;• `DropNewest`|`DropWrite` ⇒ drop the incoming item immediately              | `Wait`                     |
-| **DequeueBatchSize**    | Number of items a consumer pulls per loop. `≤ 0` ⇒ drain until empty.                                                | `0`                        |
-| **OnTaskEnqueued**      | `Action<TaskEnqueuedEventArgs>` invoked after each successful enqueue.                                               | _null_                     |
-| **OnTaskRejected**      | `Action<TaskRejectedEventArgs>` invoked whenever an item is dropped (per policy).                                    | _null_                     |
-
----
+| Option                    | Description                                                                                                         | Default                    |
+|---------------------------|---------------------------------------------------------------------------------------------------------------------|----------------------------|
+| **Capacity**              | Maximum number of pending tasks. `≤ 0` ⇒ **unbounded**.                                                             | `0`                        |
+| **FullMode**              | Policy when capacity is reached:<br>• `Wait` ⇒ block until space is available<br>• `DropOldest` ⇒ remove the oldest item<br>• `DropNewest`/`DropWrite` ⇒ drop the incoming item immediately | `Wait`                     |
+| **DequeueBatchSize**      | Number of items each consumer pulls per loop. `≤ 0` ⇒ drain until empty.                                             | `0`                        |
+| **CallbackChannelCapacity** | Maximum number of notifications buffered in the internal notification channel before enqueue callers are back‑pressured or dropped. | `1024`                    |
 
 ##### How It Works
 
 1. **Enqueuing**  
-   - When you dispatch in **Async** mode, the dispatcher calls `QueueBackgroundWorkItemAsync(...)`.  
-   - Internally, each work item is wrapped with a sequence number (for tracing).  
-   - If the queue is bounded and full, the configured `FullMode` is applied (e.g. drop oldest, wait, or reject).
+   - In **Async** mode, `Dispatcher.ExecuteCommand(...)` calls `BackgroundTaskQueue.QueueBackgroundWorkItemAsync(...)`.  
+   - Each work item is wrapped with a monotonically increasing sequence number.  
+   - If you’ve set a bounded queue and it’s full, the configured `FullMode` is applied:  
+     - **Wait** — the caller awaits until space frees up.  
+     - **DropOldest** — the oldest item is removed before enqueuing yours.  
+     - **DropNewest**/**DropWrite** — your new item is rejected immediately.
 
-2. **Metrics & Callbacks**  
-   - The queue exposes counters:  
-     - `TotalItemsEnqueued` (all attempts),  
-     - `TotalDroppedNewest`,  
-     - `TotalDroppedOldest`.  
-   - If you’ve supplied `OnTaskEnqueued` or `OnTaskRejected` callbacks, they will fire here, enabling integration with your logging or telemetry.
+2. **Decoupled Notifications**  
+   - Rather than publishing metrics or “task enqueued/rejected” events inline, the queue writes **notification objects** to a separate, bounded `Channel<INotification>`.  
+   - A dedicated background loop (`ProcessNotificationsAsync`) reads from this channel and dispatches each notification via `INotificationDispatcher.Publish()`.  
+   - That loop applies **retry logic** (e.g. up to 3 attempts with a 2 s back‑off) and logs both warnings and permanent failures—ensuring the enqueue path stays minimal and non‑blocking.
 
 3. **Consumption**  
-   - A hosted service (`BackgroundTaskQueueConsumer`) automatically spins up one or more consumers (default: one per logical processor).  
-   - Each consumer loops, reading up to `DequeueBatchSize` items at a time, and dispatches each work item onto the .NET thread pool.  
-   - Any exceptions thrown by your work delegate are logged, but will not crash the consumer loop.
+   - A hosted service (`BackgroundTaskQueueConsumer`) spins up one or more consumers (default: per logical processor).  
+   - Each consumer:  
+     1. Waits until there’s at least one queued item.  
+     2. Drains up to `DequeueBatchSize` tasks.  
+     3. Uses a `SemaphoreSlim` to cap concurrency at `ConsumerCount` (default = processor count).  
+     4. Executes each delegate on the thread‑pool and logs any exceptions without crashing the loop.
 
 ---
 
-##### When to Tweak These Settings
-
+**When to Tweak These Settings**  
 - **High‑throughput scenarios:**  
-  Bounded queues with `DropOldest` can help you shed excess load gracefully.  
-- **Resource‑constrained environments:**  
-  Lower `Capacity` and smaller `DequeueBatchSize` to limit concurrency.  
-- **Observability & debugging:**  
-  Use the provided callbacks to tie queue events into Prometheus, Application Insights, or your preferred logging system.
+  Use a bounded queue with `DropOldest` to shed excess load gracefully, and lower the notification buffer if you want tighter feedback on when you’re saturating your notification channel.  
+- **Reliability concerns:**  
+  The built‑in retry/back‑off in the notification loop helps surface transient publish errors without slowing your enqueue path.  
+- **Observability & Debugging:**  
+  Tap into the `TaskEnqueuedNotification` and `TaskRejectedNotification` to feed metrics into Prometheus, Application Insights, or any other telemetry sink.
 
 ---
 
